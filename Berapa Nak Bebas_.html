@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berapa Nak Bebas?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a friendly, private money check-up done alone, at your own pace
+   IDEA a personal workbook: one question per row, a running tally that fills like a savings jar
+   PICTURE the freedom bar filling from savings now toward the freedom number, with the monthly gap and the package that could close it
+   COLOUR white ground, PM navy #0B3C7A, FitLine red #D6202F for the gap, ice #EAF1FA panels; night #0f1726
+   TYPE Inter Tight 700 for titles and figures, Inter for text
+   LAYOUT laptop: steps rail | questions | sticky result; phone: slim sticky result bar, questions, result card at the end */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1726);--ink:light-dark(#111827,#eef2f8);--navy:light-dark(#0B3C7A,#8fb4ec);--panel:light-dark(#EAF1FA,#18233a);--soft:light-dark(#f4f7fc,#141e32);--muted:light-dark(#4b5565,#a8b3c5);--line:light-dark(#c9d6e6,#2d3b57);--red:light-dark(#D6202F,#ff6b6b);--fill:light-dark(#0B3C7A,#2f5fa8);--onfill:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:24px max(4vw,16px) 16px;border-bottom:1px solid var(--line)}
+.top h1{font-size:clamp(30px,4vw,42px);font-weight:700;color:var(--navy)}
+.top p{margin:6px 0 0;color:var(--muted);max-width:62ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--fill);color:var(--onfill);border-color:var(--fill)}
+.btn.pri:hover{opacity:.9}
+.btn.warn{border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+</style>
+<header class="top">
+  <div>
+    <h1>Berapa nak bebas?</h1>
+    <p>Jawab ikut masa awak sendiri. Angka anggaran pun okay. Jawapan awak disimpan dalam peranti ni saja dan tak dihantar ke mana-mana, kecuali awak sendiri yang kongsi.</p>
+  </div>
+  <div class="tools">
+    <button class="btn" id="viewBtn" type="button">Rekod saya</button>
+    <span id="resetWrap"><button class="btn" id="newBtn" type="button">Mula semula</button></span>
+  </div>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:210px minmax(0,1fr) 350px;max-width:1400px;margin:0 auto}
+.rail{padding:20px 14px;border-right:1px solid var(--line)}
+.rail ol{list-style:none;margin:0;padding:0;display:grid;gap:4px;position:sticky;top:16px}
+.rail button{width:100%;min-height:44px;text-align:left;border:0;background:none;color:var(--muted);padding:8px 12px;border-radius:10px;display:flex;gap:10px;align-items:center}
+.rail button .n{font-family:"Inter Tight";font-weight:700;width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:13px;flex:none}
+.rail button.on{background:var(--panel);color:var(--navy);font-weight:600}
+.rail button.done .n{background:var(--fill);color:var(--onfill);border-color:var(--fill)}
+.main{padding:24px clamp(16px,3vw,40px) 48px}
+.side{border-left:1px solid var(--line);background:var(--soft)}
+@media(max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr) 330px}.rail{display:none}}
+@media(max-width:760px){.wrap{display:flex;flex-direction:column}.side{order:2;border-left:0;border-top:1px solid var(--line)}}
+</style>
+<div class="wrap">
+<nav class="rail" aria-label="Bahagian"><ol id="rail"></ol></nav>
+
+<style>
+.sec-h{display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.sec-h h2{font-size:clamp(26px,3vw,34px);color:var(--navy)}
+.step{color:var(--muted);font-size:14px}
+.intro{margin:4px 0 20px;max-width:64ch;color:var(--muted)}
+.grp{font-family:"Inter Tight";font-weight:700;font-size:19px;margin:28px 0 4px;padding-top:14px;border-top:2px solid var(--navy);display:flex;justify-content:space-between;gap:12px;color:var(--navy)}
+.q{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:6px 20px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.q label{font-weight:600;display:block}
+.help{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.fld{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-height:46px;padding:0 10px;gap:6px}
+.fld:focus-within{border-color:var(--navy)}
+.fld span{color:var(--muted);font-size:14px;white-space:nowrap}
+.fld input,.fld select{border:0;background:none;color:var(--ink);font:16px Inter,sans-serif;width:100%;min-height:44px;outline:none;text-align:right;font-variant-numeric:tabular-nums}
+.fld input[type=text],.fld select{text-align:left}
+.per{font-size:13px;color:var(--muted);text-align:right;margin-top:3px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
+.sample{font-size:13px;color:var(--muted);margin:0}
+@media(max-width:600px){.q{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="main" id="main" aria-live="polite"></main>
+
+<style>
+.gauge{position:sticky;top:0;padding:24px 22px}
+.gauge h2{font-size:15px;font-family:Inter;font-weight:600;letter-spacing:0;color:var(--muted)}
+.big{font-size:clamp(34px,4vw,44px);font-weight:700;margin:4px 0 2px;color:var(--navy)}
+.cap{font-size:14px;color:var(--muted);margin:0}
+.vessel{position:relative;height:56px;border:2px solid var(--navy);border-radius:999px;margin:18px 0 6px;overflow:hidden;background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--red) 22%,transparent) 7px 9px)}
+.vessel i{position:absolute;inset:0 auto 0 0;background:var(--fill);transition:width .5s}
+.vlab{display:flex;justify-content:space-between;font-size:13px;gap:8px}
+.vlab b{color:var(--red)}
+.rows{margin:18px 0 0}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.rows div b{font-family:"Inter Tight";font-size:17px}
+.rows .hot b{color:var(--red)}
+.answer{margin-top:16px;background:var(--fill);color:var(--onfill);border-radius:14px;padding:14px 16px}
+.answer .big{font-size:36px;margin:0;color:var(--onfill)}
+.answer p{margin:2px 0 0;font-size:14px}
+.mini{display:none}
+@media(max-width:760px){.gauge{position:static;padding:16px}.mini{display:flex;position:sticky;top:0;z-index:5;background:var(--fill);color:var(--onfill);justify-content:space-between;gap:12px;padding:10px 16px;font-size:14px}.mini b{font-family:"Inter Tight";font-size:17px}}
+</style>
+<aside class="side">
+  <div class="gauge" id="gauge">
+    <h2 id="gWho">Nombor kebebasan awak</h2>
+    <div class="big num" id="gFree">RM 0</div>
+    <p class="cap" id="gFreeCap"></p>
+    <div class="vessel" aria-hidden="true"><i id="gNow"></i></div>
+    <div class="vlab"><span id="gNowLab"></span><b id="gGapLab"></b></div>
+    <div class="rows" id="gRows"></div>
+    <div class="answer" id="gAns"></div>
+  </div>
+</aside>
+</div>
+<div class="mini" id="mini" aria-hidden="true"></div>
+
+<style>
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px 32px;margin-top:8px}
+.res table{width:100%;border-collapse:collapse;font-size:15px}
+.res td{padding:8px 0;border-bottom:1px solid var(--line)}
+.res td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.res h3,.h3{font-size:19px;margin:0 0 4px;color:var(--navy)}
+.acts{counter-reset:a;list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}
+.acts li{counter-increment:a;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.acts li::before{content:counter(a);font-family:"Inter Tight";font-weight:700;width:28px;height:28px;border-radius:50%;background:var(--fill);color:var(--onfill);display:grid;place-items:center}
+.acts li.red::before{background:var(--red)}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-top:10px}
+.pk label{display:block;border:2px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;background:var(--bg)}
+.pk input{position:absolute;opacity:0}
+.pk label:has(input:checked){border-color:var(--navy);background:var(--panel)}
+.pk label:has(input:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.pk b{font-family:"Inter Tight";font-size:18px;display:block;color:var(--navy)}
+.pk .price{font-family:"Inter Tight";font-size:24px;font-weight:700;margin:4px 0}
+.pk p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.pkres{margin-top:16px;padding:16px 18px;border-radius:14px;border:2px solid var(--navy);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px 20px}
+.pkres div span{display:block;font-size:13px;color:var(--muted)}
+.pkres div b{font-family:"Inter Tight";font-size:26px}
+.pkres .red b{color:var(--red)}
+.notice{margin-top:14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--red) 10%,var(--bg));font-size:14px}
+.savebox{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.msg{font-size:14px;color:var(--muted);margin:8px 0 0;min-height:1.4em}
+.rec{border-bottom:1px solid var(--line);padding:14px 0}
+.rec summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:8px 16px;align-items:baseline;list-style:none;min-height:44px}
+.rec summary::-webkit-details-marker{display:none}
+.rec summary b{font-family:"Inter Tight";font-size:17px}
+.rec summary span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec summary small{display:block;color:var(--muted);font-size:13px;white-space:normal}
+.rec .body{padding:10px 0 4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:4px 28px;font-size:15px}
+.rec .body div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--line);padding:4px 0}
+.rec ol{grid-column:1/-1;margin:8px 0 0;padding-left:20px}
+.rhead{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:16px;font-size:13px;color:var(--muted);padding-bottom:6px;border-bottom:2px solid var(--navy)}
+</style>
+
+
+<style>
+.why-lead{font-size:clamp(19px,2vw,23px);line-height:1.45;max-width:58ch;margin:4px 0 22px}
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:6px 0 26px;align-items:end}
+.rung{padding:14px 16px;border-radius:14px 14px 0 0;color:#fff;background:var(--fill)}
+.rung:nth-child(1){min-height:110px;opacity:.55}.rung:nth-child(2){min-height:150px;opacity:.78}.rung:nth-child(3){min-height:190px;background:var(--red)}
+.rung b{display:block;font-family:"Inter Tight";font-size:20px}
+.rung span{font-size:14px;display:block;margin-top:4px}
+.why-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:10px 0 26px}
+.why-cards div{background:var(--soft);border-radius:14px;padding:14px 16px}
+.why-cards b{display:block;font-family:"Inter Tight";font-size:17px;margin-bottom:4px}
+.why-cards p{margin:0;font-size:15px;color:var(--muted)}
+.gold{border:2px solid var(--ink);border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:center;margin-bottom:10px}
+.gold .f{font-family:"Inter Tight";font-weight:700;font-size:clamp(22px,2.6vw,30px);line-height:1.15}
+.gold .f em{font-style:normal;color:var(--red)}
+.gold p{margin:6px 0 0;font-size:15px;color:var(--muted);grid-column:1/-1}
+.gold .ex{text-align:right;font-size:14px;color:var(--muted)}
+.gold .ex b{display:block;font-family:"Inter Tight";font-size:24px;color:var(--ink)}
+.q:has(#f_dream){grid-template-columns:minmax(0,1fr)}
+.why-h{font-family:"Inter Tight";font-size:20px;margin:6px 0 4px}
+@media(max-width:600px){.gold{grid-template-columns:minmax(0,1fr)}.gold .ex{text-align:left}.rung b{font-size:17px}.rung{padding:10px 10px}}
+</style>
+<script>
+{
+const Y='year';
+/* ===== Business packages: edited by the team. Prices from 2023 West Malaysia promotions, to be confirmed. ===== */
+const PACKAGES=[
+ {id:'starter',name:'Premium Starter Kit',price:120,monthly:0,profit:164.5,contents:'Daftar sebagai Team Partner. Beg demo dengan 1 Activize percuma.',note:'Cara paling murah untuk mula. Jual daripada stok sendiri bila ada tempahan.'},
+ {id:'auto3',name:'Autoship 3 bulan',price:1773,monthly:591,profit:164.5,contents:'3 Set Optimal (atau set PowerCocktail) dalam 3 bulan, dengan Activize percuma. Lebih kurang 28% bawah harga runcit.',note:'Awak guna produk sendiri dan kongsi pengalaman.'},
+ {id:'auto6',name:'Autoship 6 bulan',price:3348,monthly:558,profit:164.5,contents:'6 Set Optimal dalam 6 bulan, dengan Activize percuma. Lebih kurang 32% bawah harga runcit.',note:'Harga terbaik setiap set. Komitmen lebih besar di awal.'}
+];
+const PKG_NOTE='Contoh pakej dan harga (promosi 2023). Penaja awak akan sahkan pakej terkini dan cara perniagaan ni bayar.';
+/* ============================================================== */
+const S=[
+ {id:'why',t:'Kenapa bebas kewangan?',intro:'',q:[{id:'dream',l:'Impian awak',type:'text',h:'Tak wajib. Kalau duit bukan lagi masalah, apa yang awak nak buat? Kita ingatkan awak di hujung nanti.'}]},
+ {id:'start',t:'Selamat datang',intro:'Semakan ni tunjuk sejauh mana awak dari kebebasan kewangan, dan apa yang perlu untuk tutup jurang tu. Ambil masa lebih kurang 15 minit. Boleh berhenti dan sambung nanti: jawapan awak disimpan dalam peranti ni.',
+  q:[{id:'client',l:'Nama awak',type:'text',h:'Tak wajib. Untuk ringkasan awak.'},
+     {id:'intro',l:'Nama penaja awak, kalau ada',type:'text',h:'Tak wajib. Orang yang kongsi semakan ni dengan awak.'},
+     {id:'privacy',l:'Nak masukkan pendapatan awak?',type:'select',o:['Ya, masukkan pendapatan saya','Tak, rahsiakan pendapatan saya'],h:'Kalau dirahsiakan, kami tunjuk gaji bersih yang plan awak perlukan, dan awak bandingkan sendiri dengan gaji awak.'}]},
+ {id:'you',t:'Tentang awak',intro:'Titik permulaan dan matlamat awak.',
+  q:[{id:'age',l:'Umur awak',u:'tahun'},
+     {id:'target',l:'Umur awak nak kerja jadi pilihan, bukan kemestian',u:'tahun',h:'Bukan umur wajib bersara, tapi umur awak boleh berhenti kalau nak. Ramai pilih 45 hingga 60.'},
+     {id:'plan',l:'Plan ni untuk siapa?',type:'select',o:['Saya seorang','Saya dan pasangan'],h:'Untuk isi rumah, masukkan pendapatan pasangan dan semua kos bersama.'},
+     {id:'deps',l:'Orang yang bergantung pada awak',u:'orang',h:'Anak, mak ayah atau sesiapa yang awak tanggung.'}]},
+ {id:'inc',t:'Duit masuk',intro:'Guna jumlah yang masuk akaun bank, lepas potongan.',
+  q:[{id:'saveBand',priv:1,l:'Lepas bayar semua bil, lebih kurang berapa yang tinggal untuk disimpan sebulan?',type:'select',o:['Tak nak beritahu','Tak ada, kebanyakan bulan','Lebih kurang RM 250','Lebih kurang RM 500','Lebih kurang RM 1,000','Lebih kurang RM 2,000','RM 3,000 ke atas'],h:'Tak wajib. Ia bantu anggar berapa pendapatan sampingan yang awak perlu.'},
+     {id:'salary',k:'A',l:'Gaji bersih awak',h:'Lepas EPF, SOCSO, EIS dan cukai: “gaji bersih” dalam slip gaji.'},
+     {id:'spouse',k:'A',l:'Gaji bersih pasangan',h:'Isi 0 kalau plan untuk diri sendiri saja.'},
+     {id:'bonus',k:'A',per:Y,l:'Bonus',h:'Bonus tahun lepas, atau anggaran yang berhati-hati. Kami bahagi 12 bulan.'},
+     {id:'allow',k:'A',l:'Overtime, elaun, komisen',h:'Yang masuk hampir setiap bulan saja.'},
+     {id:'rent',k:'P',l:'Duit sewa, lepas tolak pinjaman dan kos',h:'Boleh jadi negatif kalau sewa tak cukup bayar pinjaman.'},
+     {id:'divs',k:'P',per:Y,l:'Dividen dan faedah',h:'ASB, Tabung Haji, FD, unit amanah, saham: jumlah tahun lepas.'},
+     {id:'sideNow',k:'S',l:'Pendapatan sampingan sekarang, lepas kos',h:'Jualan langsung, affiliate, freelance, e-hailing, jual online. Untung bersih saja.'},
+     {id:'otherInc',k:'A',l:'Pendapatan tetap lain'}]},
+ {id:'com',t:'Duit keluar',intro:'Buka app bank dan tengok bulan lepas. Kali pertama, ramai terlepas 10 hingga 20%, jadi ambil masa.',
+  g:{D:'Pinjaman dan hutang',E:'Keperluan asas',F:'Keluarga dan sedekah',L:'Gaya hidup'},
+  q:[{id:'house',k:'D',l:'Pinjaman rumah atau sewa'},{id:'carL',k:'D',l:'Pinjaman kereta atau motor'},{id:'ptptn',k:'D',l:'PTPTN atau pinjaman belajar'},
+     {id:'pers',k:'D',l:'Pinjaman peribadi'},{id:'card',k:'D',l:'Bayaran kad kredit',h:'Jumlah yang awak betul-betul bayar sebulan, bukan bayaran minimum.'},
+     {id:'bnpl',k:'D',l:'Beli sekarang bayar kemudian, ansuran',h:'Atome, Shopee atau Grab PayLater, ansuran kedai.'},
+     {id:'util',k:'E',l:'Elektrik, air, pembetungan'},{id:'phone',k:'E',l:'Telefon dan internet'},
+     {id:'groc',k:'E',l:'Barang dapur dan rumah'},{id:'trans',k:'E',l:'Minyak, tol, parking, pengangkutan awam'},
+     {id:'ins',k:'E',l:'Insurans atau takaful',h:'Kad perubatan, insurans hayat, takaful.'},
+     {id:'kids',k:'E',l:'Anak: sekolah, pengasuh, tuisyen'},
+     {id:'yearly',k:'E',per:Y,l:'Bil tahunan',h:'Cukai jalan, insurans kereta, cukai tanah, cukai pintu: campur untuk setahun.'},
+     {id:'parents',k:'F',l:'Duit untuk mak ayah atau keluarga'},{id:'zakat',k:'F',l:'Zakat, sedekah'},
+     {id:'dine',k:'L',l:'Makan luar dan delivery'},{id:'subs',k:'L',l:'Langganan',h:'Streaming, app, gym.'},
+     {id:'shop',k:'L',l:'Shopping dan penjagaan diri'},
+     {id:'fest',k:'L',per:Y,l:'Cuti dan perayaan',h:'Raya, CNY, Deepavali, Krismas, balik kampung: jumlah tahun lepas.'},
+     {id:'misc',k:'L',l:'Lain-lain',h:'Kalau tak pasti, lebih kurang 5% daripada belanja lain.'}]},
+ {id:'ast',t:'Harta dan hutang',intro:'Di sini, isi JUMLAH keseluruhan hari ni, bukan bayaran bulanan. Contoh: baki dalam akaun, nilai ASB, baki pinjaman yang masih tinggal. Cuma tunai, pelaburan dan simpanan persaraan dikira untuk kebebasan; rumah dan kereta tak bagi pendapatan.',
+  g:{C:'Tunai',I:'Pelaburan',R:'Persaraan',H:'Barang yang awak guna',B:'Baki pinjaman'},
+  q:[{id:'sav',k:'C',l:'Akaun simpanan'},{id:'ef',k:'C',l:'Dana kecemasan',h:'Kalau disimpan berasingan saja.'},{id:'fd',k:'C',l:'Simpanan tetap (FD)'},
+     {id:'asb',k:'I',l:'ASB, Tabung Haji, unit amanah'},{id:'shares',k:'I',l:'Saham dan ETF'},{id:'gold',k:'I',l:'Simpanan emas'},
+     {id:'invProp',k:'I',l:'Hartanah pelaburan (nilai)',h:'Rumah yang disewakan atau nak dijual.'},
+     {id:'epf',k:'R',l:'EPF / KWSP, semua akaun',h:'Semak dalam app KWSP.'},{id:'prs',k:'R',l:'PRS'},
+     {id:'home',k:'H',l:'Rumah yang awak duduk (nilai)'},{id:'carV',k:'H',l:'Kereta (nilai)'},
+     {id:'houseB',k:'B',l:'Baki pinjaman rumah'},{id:'carB',k:'B',l:'Baki pinjaman kereta'},{id:'ptptnB',k:'B',l:'Baki PTPTN'},
+     {id:'cardB',k:'B',l:'Baki kad kredit',h:'Jumlah penuh hutang hari ni.'},{id:'persB',k:'B',l:'Pinjaman peribadi dan lain-lain'}]},
+ {id:'tgt',t:'Andaian',intro:'Nilai biasa dah ditetapkan. Ubah kalau ada sebab saja.',
+  q:[{id:'epfIn',l:'EPF masuk setiap bulan (awak + majikan)',h:'Ada dalam slip gaji. Biasanya 11% daripada awak dan 12–13% daripada majikan. Isi 0 kalau tak pasti; plan awak jadi lebih berhati-hati.'},
+     {id:'ret',l:'Pulangan setahun melebihi inflasi',u:'%',h:'4% kekalkan semua angka dalam nilai ringgit hari ni.'},
+     {id:'wr',l:'Kadar pengeluaran setahun',u:'%',h:'4% setahun maksudnya awak perlu 25 kali belanja setahun.'},
+     {id:'efM',l:'Bulan dana kecemasan',u:'bulan',h:'3 kalau pendapatan sangat stabil, 6 atau lebih kalau tak.'}]},
+ {id:'res',t:'Keputusan awak',intro:'Ni kedudukan awak, apa yang diperlukan, dan pakej yang boleh bantu tutup jurang.'}
+];
+S.find(x=>x.id==='ast').q.forEach(q=>q.per='now');
+const D={dream:'Bawa mak ayah buat umrah dan ada lebih masa dengan anak-anak',client:'',intro:'',date:'',privacy:'Ya, masukkan pendapatan saya',saveBand:'Tak nak beritahu',age:35,target:55,plan:'Saya seorang',deps:1,salary:6000,spouse:0,bonus:6000,allow:0,rent:0,divs:1440,sideNow:0,otherInc:0,
+ house:1300,carL:650,ptptn:200,pers:0,card:300,bnpl:0,util:250,phone:150,groc:800,trans:450,ins:300,kids:300,yearly:1800,parents:300,zakat:100,dine:300,subs:100,shop:200,fest:3000,misc:100,
+ sav:3000,ef:2000,fd:0,asb:8000,shares:0,gold:0,invProp:0,epf:85000,prs:0,home:450000,carV:45000,houseB:380000,carB:38000,ptptnB:15000,cardB:4000,persB:0,
+ epfIn:1600,ret:4,wr:4,efM:6,pkg:'starter',cost:100};
+const BLANK={...Object.fromEntries(Object.keys(D).map(k=>[k,typeof D[k]==='number'?0:''])),privacy:'Ya, masukkan pendapatan saya',saveBand:'Tak nak beritahu',plan:'Saya seorang',ret:4,wr:4,efM:6,target:55,pkg:'starter',cost:100};
+const F={};S.forEach(s=>(s.q||[]).forEach(q=>F[q.id]=q));
+const KEY='ffself-v2',RKEY='ffself-records-v1';
+const today=()=>new Date().toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'});
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let st=null,records=[];
+try{st=window.claude?.hot?.data?.st||JSON.parse(localStorage.getItem(KEY)||'null');records=JSON.parse(localStorage.getItem(RKEY)||'[]')}catch(e){}
+if(!Array.isArray(records))records=[];
+if(!st)st={v:{...D,date:today()},step:0,sample:true,done:[],recId:rid()};
+let view='form',DL=null,msg='';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const saveRecs=()=>{try{localStorage.setItem(RKEY,JSON.stringify(records));return true}catch(e){return false}};
+window.claude?.hot?.snapshot?.(()=>({st}));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);
+const rm=n=>'RM '+Math.round(n).toLocaleString('en-MY');
+const pc=n=>Math.round(n*100)+'%';
+const $=id=>document.getElementById(id);
+
+function calc(){
+ const v=st.v,n=k=>+v[k]||0,mo=k=>F[k]?.per===Y?n(k)/12:n(k);
+ const by=(sec,kind)=>S.find(s=>s.id===sec).q.filter(q=>!kind||q.k===kind).reduce((a,q)=>a+mo(q.id),0);
+ const priv=v.privacy==='Tak, rahsiakan pendapatan saya',band={'Lebih kurang RM 250':250,'Lebih kurang RM 500':500,'Lebih kurang RM 1,000':1000,'Lebih kurang RM 2,000':2000,'RM 3,000 ke atas':3000}[v.saveBand]||0;
+ const inc=priv?0:by('inc'),passive=priv?0:by('inc','P'),com=by('com'),debt=by('com','D'),life=by('com','L');
+ const surplus=priv?band:inc-com,cash=by('ast','C'),inv=by('ast','I'),ret=by('ast','R'),use=by('ast','H'),owe=by('ast','B');
+ const investable=cash+inv+ret,spend=com-debt,wr=n('wr')/100||.04,freedom=spend*12/wr;
+ const years=Math.max(1,n('target')-n('age')),r=n('ret')/1200,N=years*12,g=(1+r)**N,ann=r?(g-1)/r:N;
+ const needed=Math.max(0,(freedom-investable*g)/ann),epf=n('epfIn'),shortfall=Math.max(0,needed-epf-surplus);
+ const pmt=epf+surplus;let paceAge=null;
+ if(investable>=freedom)paceAge=n('age');else if(pmt>0){const m=r?Math.log((freedom*r+pmt)/(investable*r+pmt))/Math.log(1+r):(freedom-investable)/pmt;if(isFinite(m))paceAge=n('age')+m/12}
+ const efTarget=(com-life)*n('efM'),pk=PACKAGES.find(p=>p.id===v.pkg)||PACKAGES[0];
+ const gross=shortfall+n('cost')+pk.monthly,customers=shortfall>0&&pk.profit>0?Math.ceil(gross/pk.profit):0,payback=pk.profit>0?Math.ceil(pk.price/pk.profit):0;
+ return {priv,inc,passive,com,debt,life,surplus,rate:inc?surplus/inc:0,cash,investable,spend,freedom,progress:freedom?investable/freedom:0,gap:Math.max(0,freedom-investable),
+  cover:spend?passive/spend:0,years,needed,epf,shortfall,paceAge,efTarget,efGap:Math.max(0,efTarget-cash),reqInc:com+Math.max(0,needed-epf),pk,gross,customers,payback,
+  nw:cash+inv+ret+use-owe,card:n('cardB'),ins:n('ins'),target:n('target'),cost:n('cost')};
+}
+
+function field(q){
+ const v=st.v[q.id]??'';let inp;
+ if(q.type==='select')inp=`<select id="f_${q.id}" data-k="${q.id}">${q.o.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ else if(q.type==='text')inp=`<input type="text" id="f_${q.id}" data-k="${q.id}" value="${esc(v)}" autocomplete="off">`;
+ else inp=`${q.u?'':'<span>RM</span>'}<input type="text" inputmode="decimal" id="f_${q.id}" data-k="${q.id}" data-num="1" value="${v===0?'0':esc(v)}">${q.u?`<span>${esc(q.u)}</span>`:''}`;
+ return `<div class="q"><div><label for="f_${q.id}">${esc(q.l)}</label>${q.h?`<p class="help">${esc(q.h)}</p>`:''}</div><div><div class="fld">${inp}</div>${!q.u&&q.type==null?`<div class="per">${q.per===Y?'setahun':q.per==='now'?'jumlah hari ni':'sebulan'}</div>`:''}</div></div>`;
+}
+
+function actions(c){
+ const acts=[];
+ if(c.surplus<0)acts.push(['red',`Hentikan kekurangan ${rm(-c.surplus)} sebulan dulu. Mula dengan belanja gaya hidup (${rm(c.life)} sebulan).`]);
+ if(c.efGap>0)acts.push(['red',`Bina dana kecemasan: ${rm(c.efGap)} lagi, untuk capai ${rm(c.efTarget)}.`]);
+ if(c.card>0)acts.push(['red',`Langsaikan baki kad kredit ${rm(c.card)} sebelum melabur.`]);
+ if(c.ins<=0)acts.push(['red','Dapatkan perlindungan perubatan dan hayat supaya satu penyakit tak rosakkan plan awak.']);
+ if(c.priv)acts.push(['',`Banding sendiri: plan awak perlukan gaji bersih ${rm(c.reqInc)} sebulan. Kalau gaji awak kurang, bezanya tu yang pendapatan sampingan perlu tambah.`]);
+ else if(c.rate<.2&&c.surplus>=0)acts.push(['',`Naikkan kadar simpanan dari ${pc(c.rate)} ke arah 20%. Setiap RM 100 yang dijimat, RM 100 kurang yang perlu dicari.`]);
+ if(c.shortfall>0)acts.push(['',`Tutup baki ${rm(c.shortfall)} sebulan dengan pendapatan sampingan, dan laburkan semuanya.`]);
+ acts.push(['',`Labur ${rm(c.needed)} sebulan secara keseluruhan (termasuk EPF) setiap hari gaji, dan buat semakan ni semula dalam 6 bulan.`]);
+ return acts;
+}
+
+function results(){
+ const c=calc(),v=st.v,T=rows=>`<table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td></tr>`).join('')}</table>`;
+ return `<div class="res">
+  <div><h3>Kedudukan awak hari ni</h3>${T(c.priv?[['Pendapatan sebulan','Dirahsiakan'],['Komitmen sebulan',rm(c.com)],['Yang awak simpan (anggaran)',rm(c.surplus)],['Gaji bersih yang plan awak perlukan',rm(c.reqInc)],['Nilai bersih',rm(c.nw)]]:[['Pendapatan sebulan',rm(c.inc)],['Komitmen sebulan',rm(c.com)],['Baki setiap bulan',rm(c.surplus)],['Kadar simpanan',pc(c.rate)],['Nilai bersih',rm(c.nw)]])}</div>
+  <div><h3>Sasaran kebebasan awak</h3>${T([['Belanja lepas hutang selesai',rm(c.spend)+' sebulan'],['Nombor kebebasan',rm(c.freedom)],['Simpanan dan pelaburan sekarang',rm(c.investable)],['Jurang yang tinggal',rm(c.gap)],['Bebas pada kadar sekarang',c.paceAge==null?'Belum tercapai':'umur '+Math.round(c.paceAge)]])}</div>
+  <div><h3>Untuk bebas pada umur ${esc(v.target)}</h3>${T([['Labur setiap bulan',rm(c.needed)],['EPF dah tampung',rm(c.epf)],[c.priv?'Simpanan awak tampung':'Baki awak tampung',rm(Math.max(0,c.surplus))],['Jurang sebulan',`<span style="color:var(--red)">${rm(c.shortfall)}</span>`]])}</div>
+ </div>
+ <h3 class="h3" style="margin-top:32px">Pilih pakej perniagaan</h3>
+ <p class="intro" style="margin-bottom:0">Tengok apa yang perlu untuk perniagaan sampingan tutup jurang ${rm(c.shortfall)} sebulan awak.</p>
+ <div class="pk" role="radiogroup" aria-label="Pakej perniagaan">${PACKAGES.map(p=>`<label><input type="radio" name="pkg" value="${esc(p.id)}" data-pkg="1"${p.id===c.pk.id?' checked':''}><b>${esc(p.name)}</b><div class="price num">${rm(p.price)}</div><p>${esc(p.contents)}</p><p>${esc(p.note)}</p></label>`).join('')}</div>
+ <div class="q" style="border:0"><div><label for="f_cost">Kos perniagaan lain sebulan</label><p class="help">Pengangkutan, data, sampel, iklan. Produk yang awak beli untuk diri sendiri dalam pakej dah dikira.</p></div><div><div class="fld"><span>RM</span><input type="text" inputmode="decimal" id="f_cost" data-k="cost" data-num="1" value="${esc(v.cost)}"></div><div class="per">sebulan</div></div></div>
+ <div class="pkres" id="pkres"></div>
+ <p class="notice">${esc(PKG_NOTE)} Pendapatan perniagaan tak pernah dijamin; ia bergantung pada pelanggan yang awak layan dan masa yang awak beri.</p>
+ <h3 class="h3" style="margin-top:32px">Langkah seterusnya</h3>
+ <ol class="acts">${actions(c).map(a=>`<li class="${a[0]}"><span>${esc(a[1])}</span></li>`).join('')}</ol>
+ <div class="savebox"><button class="btn pri" type="button" id="saveBtn">${records.some(r=>r.id===st.recId)?'Kemas kini rekod saya':'Simpan dalam rekod saya'}</button><button class="btn" type="button" id="copyBtn">Salin ringkasan</button><button class="btn" type="button" id="dlBtn" ${DL||!window.claude?'':'hidden'}>Muat turun ringkasan</button><a class="btn" id="waBtn" style="display:inline-flex;align-items:center;text-decoration:none" href="#" target="_blank" rel="noopener">Hantar ke penaja di WhatsApp</a></div>
+ <p class="msg" id="msg" role="status">${esc(msg)}</p>
+ <div class="nav"><button class="btn" type="button" data-go="-1">Kembali</button></div>`;
+}
+
+function pkres(){
+ const el=$('pkres');if(!el)return;const c=calc();
+ el.innerHTML=c.shortfall>0
+  ?`<div class="red"><span>Pelanggan diperlukan sebulan</span><b class="num">${c.customers}</b></div><div><span>Untung setiap pelanggan</span><b class="num">RM ${c.pk.profit.toFixed(2)}</b></div><div><span>Untung sebulan diperlukan</span><b class="num">${rm(c.gross)}</b></div><div><span>Pelanggan untuk pulang modal pakej</span><b class="num">${c.payback}</b></div>`
+  :`<div><span>Berita baik</span><b>Tiada jurang</b></div><div><span>Pelanggan untuk pulang modal pakej</span><b class="num">${c.payback}</b></div>`;
+ const wa=$('waBtn');if(wa)wa.href='https://wa.me/?text='+encodeURIComponent(summaryText());
+}
+
+function summaryText(){
+ const c=calc(),v=st.v;
+ return `Berapa nak bebas? Semakan saya${v.client?' ('+v.client+')':''}, ${v.date}\n\n${c.priv?'Pendapatan: dirahsiakan':'Pendapatan sebulan: '+rm(c.inc)}\nKomitmen sebulan: ${rm(c.com)}\nNombor kebebasan: ${rm(c.freedom)}\nSimpanan dan pelaburan sekarang: ${rm(c.investable)} (${pc(c.progress)})\nUntuk bebas pada umur ${v.target}: labur ${rm(c.needed)} sebulan\nJurang sebulan: ${rm(c.shortfall)}\n${c.priv?'Gaji bersih yang plan saya perlukan: '+rm(c.reqInc)+'\n':''}Pakej: ${c.pk.name}, lebih kurang ${c.customers} pelanggan sebulan untuk tutup jurang\n\nLangkah seterusnya:\n${actions(c).map((a,i)=>(i+1)+'. '+a[1]).join('\n')}`;
+}
+
+
+function whyHTML(){
+ return `<p class="why-lead">Kebebasan kewangan bukan pasal jadi kaya. Ia bila simpanan dan pelaburan awak boleh bayar belanja hidup, walaupun awak berhenti kerja. Masa tu, kerja jadi <b>pilihan</b>, bukan kemestian.</p>
+ <div class="ladder" aria-label="Tiga peringkat"><div class="rung"><b>Selamat</b><span>Ada dana kecemasan 3–6 bulan</span></div><div class="rung"><b>Stabil</b><span>Hutang mahal dah selesai, simpan setiap bulan</span></div><div class="rung"><b>Bebas</b><span>Pendapatan pasif tampung semua belanja</span></div></div>
+ <h3 class="why-h">Kenapa ia penting?</h3>
+ <div class="why-cards"><div><b>Tenang fikiran</b><p>Tak risau sangat kalau hilang kerja, jatuh sakit atau ekonomi tak menentu.</p></div><div><b>Masa untuk keluarga</b><p>Awak pilih nak habiskan masa dengan siapa, dan buat apa.</p></div><div><b>Keluarga terjaga</b><p>Tak bergantung pada satu gaji. Anak dan mak ayah tetap terjaga.</p></div><div><b>Bersara ikut syarat sendiri</b><p>Berhenti bila awak bersedia, bukan bila umur atau majikan tentukan.</p></div></div>
+ <h3 class="why-h">Angka emas: nombor kebebasan awak</h3>
+ <div class="gold"><div class="f">Belanja setahun × 25 = <em>nombor kebebasan</em></div><div class="ex">Contoh<b>RM 1,125,000</b>belanja RM 3,750 sebulan</div><p>Kenapa 25? Kalau awak keluarkan lebih kurang 4% setahun daripada simpanan yang terus dilabur, duit tu boleh bertahan sangat lama. Semakan ni kira angka emas awak, berapa yang dah ada, dan berapa lagi sebulan yang perlu untuk sampai.</p></div>`;
+}
+function render(){
+ $('viewBtn').textContent=view==='form'?'Rekod saya':'Balik ke semakan';
+ if(view==='records'){renderRecords();gauge();return}
+ const s=S[st.step],priv=st.v.privacy==='Tak, rahsiakan pendapatan saya';
+ $('rail').innerHTML=S.map((x,i)=>`<li><button type="button" data-step="${i}" class="${i===st.step?'on':''} ${st.done.includes(i)&&i!==st.step?'done':''}"><span class="n">${i+1}</span>${esc(x.t)}</button></li>`).join('');
+ let body='';
+ if(s.id==='res')body=results();
+ else{
+  if(s.id==='why')body=whyHTML();
+  let last='';
+  body+=(s.q||[]).filter(q=>s.id!=='inc'||(q.priv?priv:!priv)).map(q=>{let h='';if(s.g&&q.k!==last){last=q.k;h=`<div class="grp"><span>${esc(s.g[q.k])}</span><span class="num" data-gt="${q.k}"></span></div>`}return h+field(q)}).join('');
+  body+=`<div class="nav"><button class="btn" type="button" data-go="-1" ${st.step===0?'disabled':''}>Kembali</button><button class="btn pri" type="button" data-go="1">Seterusnya: ${esc(S[st.step+1].t)}</button></div>`;
+ }
+ $('main').innerHTML=`${s.id==='res'&&st.v.dream?`<p class="why-lead" style="margin:0 0 14px">Ingat kenapa awak buat semua ni: <b>${esc(st.v.dream)}</b></p>`:''}<div class="sec-h"><h2>${esc(s.t)}</h2><span class="step">Langkah ${st.step+1} daripada ${S.length}</span></div>${st.sample?'<p class="sample">Contoh jawapan dah diisi supaya awak nampak cara ia berfungsi. Tekan Mula semula untuk isi jawapan sendiri.</p>':''}${s.intro?'':''}<p class="intro">${esc(s.id==='inc'&&priv?'Pendapatan awak dirahsiakan. Satu soalan pilihan saja.':s.intro)}</p>${body}`;
+ gauge();pkres();
+}
+
+function gauge(){
+ const c=calc(),v=st.v;
+ $('gWho').textContent=v.client?'Nombor kebebasan '+v.client:'Nombor kebebasan awak';
+ $('gFree').textContent=rm(c.freedom);
+ $('gFreeCap').textContent=`Simpanan yang boleh bayar ${rm(c.spend)} sebulan seumur hidup.`;
+ $('gNow').style.width=Math.min(100,c.progress*100)+'%';
+ $('gNowLab').textContent=`${rm(c.investable)} sekarang (${pc(c.progress)})`;
+ $('gGapLab').textContent=`Jurang ${rm(c.gap)}`;
+ $('gRows').innerHTML=[c.priv?['Yang awak simpan (anggaran)',rm(c.surplus)]:['Baki setiap bulan',rm(c.surplus),c.surplus<0],['Labur sebulan untuk sampai',rm(c.needed)],['EPF + simpanan yang dah masuk',rm(c.epf+Math.max(0,c.surplus))],['Jurang sebulan',rm(c.shortfall),c.shortfall>0],['Bebas pada kadar sekarang',c.paceAge==null?'Belum':'umur '+Math.round(c.paceAge),c.paceAge==null||c.paceAge>c.target]].map(r=>`<div class="${r[2]?'hot':''}"><span>${r[0]}</span><b class="num">${r[1]}</b></div>`).join('');
+ $('gAns').innerHTML=c.shortfall>0?`<div class="big num">${rm(c.shortfall)}</div><p>lagi sebulan untuk bebas pada umur ${esc(v.target)}. Dengan ${esc(c.pk.name)}, lebih kurang ${c.customers} pelanggan sebulan.</p>`:`<div class="big">Di landasan</div><p>Awak boleh bebas pada umur ${esc(v.target)} dengan kadar sekarang.</p>`;
+ $('mini').innerHTML=`<span>Jurang sebulan <b class="num">${rm(c.shortfall)}</b></span><span>Kebebasan <b class="num">${pc(c.progress)}</b></span>`;
+ const s=S[st.step];document.querySelectorAll('[data-gt]').forEach(el=>{const k=el.dataset.gt;el.textContent=rm(s.q.filter(x=>x.k===k).reduce((a,x)=>a+(+st.v[x.id]||0)/(x.per===Y?12:1),0))});
+}
+
+function record(){
+ const c=calc(),v=st.v;
+ return {id:st.recId,savedAt:new Date().toISOString(),date:v.date,name:v.client,privacy:c.priv,income:c.priv?null:Math.round(c.inc),commitments:Math.round(c.com),freedom:Math.round(c.freedom),investable:Math.round(c.investable),
+  needed:Math.round(c.needed),shortfall:Math.round(c.shortfall),target:+v.target||0,paceAge:c.paceAge==null?null:Math.round(c.paceAge),pkg:c.pk.name,customers:c.customers,reqInc:Math.round(c.reqInc),steps:actions(c).map(a=>a[1]),answers:{...v}};
+}
+
+function renderRecords(){
+ $('rail').innerHTML='';
+ let body=`<div class="sec-h"><h2>Rekod saya</h2></div><p class="intro">Semakan yang awak simpan dalam peranti ni, yang terbaru dulu. Tak dihantar ke mana-mana. Kalau data browser dipadam, rekod ni pun hilang, jadi muat turun atau salin yang awak nak simpan.</p>`;
+ if(!records.length)body+='<p class="intro">Belum ada apa-apa. Habiskan semakan dan tekan Simpan dalam rekod saya.</p>';
+ else{
+  body+=`<div class="rhead"><span>Disimpan</span><span>Jurang sebulan</span><span>Kebebasan</span></div>`+records.slice().sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt))).map(r=>{
+   const d=new Date(r.savedAt),ds=isNaN(d)?r.date:d.toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'});
+   const rows=[['Pendapatan',r.income==null?'Dirahsiakan':rm(r.income)],['Komitmen',rm(r.commitments)],['Nombor kebebasan',rm(r.freedom)],['Simpanan dan pelaburan',rm(r.investable)],['Labur sebulan',rm(r.needed)],['Jurang sebulan',rm(r.shortfall)],['Umur sasaran',String(r.target)],['Bebas pada kadar tu',r.paceAge==null?'Belum tercapai':'umur '+r.paceAge],['Pakej',r.pkg||'-'],['Pelanggan sebulan',String(r.customers)]];
+   return `<details class="rec"><summary><span><b>${esc(ds)}</b><small>${esc(r.name||'')}</small></span><span>${esc(rm(r.shortfall||0))}</span><span>${esc(r.freedom?Math.round((r.investable||0)/r.freedom*100)+'%':'-')}</span></summary>
+   <div class="body">${rows.map(x=>`<div><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}<ol>${(r.steps||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
+   <p style="grid-column:1/-1;margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap" data-wrap="${esc(r.id)}"><button class="btn" type="button" data-open="${esc(r.id)}">Buka dan ubah</button><button class="btn warn" type="button" data-del="${esc(r.id)}">Padam</button></p></div></details>`}).join('');
+ }
+ $('main').innerHTML=body;
+}
+
+function go(i){if(i<0||i>=S.length)return;view='form';if(!st.done.includes(st.step))st.done.push(st.step);st.step=i;save();render();window.scrollTo({top:0})}
+
+document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;let val=e.target.value;if(e.target.dataset.num){val=val.replace(/[^0-9.\-]/g,'');val=val===''?0:+val}st.v[k]=val;save();gauge();pkres()});
+document.addEventListener('change',e=>{
+ if(e.target.dataset?.pkg){st.v.pkg=e.target.value;save();gauge();pkres();return}
+ const k=e.target.dataset?.k;if(k&&e.target.tagName==='SELECT'){st.v[k]=e.target.value;if(k==='privacy'&&st.v.privacy==='Tak, rahsiakan pendapatan saya'){S.find(x=>x.id==='inc').q.forEach(q=>{if(!q.priv)st.v[q.id]=0})}save();gauge()}});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.step)go(+b.dataset.step);
+ else if(b.dataset.go)go(st.step+ +b.dataset.go);
+ else if(b.id==='viewBtn'){view=view==='form'?'records':'form';render();window.scrollTo({top:0})}
+ else if(b.id==='newBtn'){$('resetWrap').innerHTML='<button class="btn warn" id="yesNew" type="button">Padam jawapan saya</button> <button class="btn" id="noNew" type="button">Tak jadi</button>'}
+ else if(b.id==='noNew'){$('resetWrap').innerHTML='<button class="btn" id="newBtn" type="button">Mula semula</button>'}
+ else if(b.id==='yesNew'){st={v:{...BLANK,date:today()},step:0,sample:false,done:[],recId:rid()};msg='';save();$('resetWrap').innerHTML='<button class="btn" id="newBtn" type="button">Mula semula</button>';view='form';render()}
+ else if(b.id==='saveBtn'){const r=record();records=records.filter(x=>x.id!==r.id);records.push(r);msg=saveRecs()?'Dah disimpan dalam peranti ni. Tengok di Rekod saya.':'Browser ni tak benarkan simpan. Guna Salin atau Muat turun.';render()}
+ else if(b.id==='copyBtn'){try{await navigator.clipboard.writeText(summaryText());$('msg').textContent='Ringkasan dah disalin.'}catch(err){$('msg').textContent='Salin disekat di sini. Guna Muat turun atau WhatsApp.'}}
+ else if(b.id==='dlBtn'){const fn='Berapa nak bebas '+(st.v.date||today())+'.txt';if(!DL){const u=URL.createObjectURL(new Blob([summaryText()],{type:'text/plain'}));const l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('msg').textContent='Ringkasan dah dimuat turun.';return}try{await DL.save({filename:fn,data:summaryText()});$('msg').textContent='Ringkasan dah dimuat turun.'}catch(err){$('msg').textContent='Muat turun tak berjaya. Cuba Salin.'}}
+ else if(b.dataset.open){const r=records.find(x=>x.id===b.dataset.open);if(r){st={v:{...BLANK,...r.answers},step:S.length-1,sample:false,done:S.map((_,i)=>i),recId:r.id};msg='';save();view='form';render();window.scrollTo({top:0})}}
+ else if(b.dataset.del){const w=document.querySelector(`[data-wrap="${CSS.escape(b.dataset.del)}"]`);if(w)w.innerHTML=`<button class="btn warn" type="button" data-delyes="${esc(b.dataset.del)}">Ya, padam</button> <button class="btn" type="button" data-delno="1">Tak jadi</button>`}
+ else if(b.dataset.delyes){records=records.filter(x=>x.id!==b.dataset.delyes);saveRecs();renderRecords()}
+ else if(b.dataset.delno){renderRecords()}
+});
+render();
+const STANDALONE=!window.claude;
+(async()=>{if(STANDALONE)return;try{DL=(await window.claude?.use?.('downloads'))||null}catch(e){}if(DL&&$('dlBtn'))$('dlBtn').hidden=false})();
+}
+</script>
+</body>
+</html>
